@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit80a961645912238fc23834ea836295b0
+class ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a
 {
     public static $files = array (
         'bdf7235bcd7ad27b4bb450ccd44e9b04' => __DIR__ . '/..' . '/themegrill/themegrill-sdk/load.php',
@@ -164,9 +164,9 @@ class ComposerStaticInit80a961645912238fc23834ea836295b0
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit80a961645912238fc23834ea836295b0::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit80a961645912238fc23834ea836295b0::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit80a961645912238fc23834ea836295b0::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a::$classMap;
 
         }, null, ClassLoader::class);
     }
