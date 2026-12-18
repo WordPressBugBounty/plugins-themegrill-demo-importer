@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a
+class ComposerStaticInitdc8a38ac3b95c15b3d3cb6f09a1d5960
 {
     public static $files = array (
         'bdf7235bcd7ad27b4bb450ccd44e9b04' => __DIR__ . '/..' . '/themegrill/themegrill-sdk/load.php',
@@ -136,6 +136,7 @@ class ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a
         'ThemeGrill\\Demo\\Importer\\Activator' => __DIR__ . '/../..' . '/src/Activator.php',
         'ThemeGrill\\Demo\\Importer\\Admin' => __DIR__ . '/../..' . '/src/Admin.php',
         'ThemeGrill\\Demo\\Importer\\App' => __DIR__ . '/../..' . '/src/App.php',
+        'ThemeGrill\\Demo\\Importer\\Controllers\\AiController' => __DIR__ . '/../..' . '/src/Controllers/AiController.php',
         'ThemeGrill\\Demo\\Importer\\Controllers\\ImportController' => __DIR__ . '/../..' . '/src/Controllers/ImportController.php',
         'ThemeGrill\\Demo\\Importer\\Controllers\\SiteController' => __DIR__ . '/../..' . '/src/Controllers/SiteController.php',
         'ThemeGrill\\Demo\\Importer\\CustomizeDemoImporterSetting' => __DIR__ . '/../..' . '/src/CustomizeDemoImporterSetting.php',
@@ -154,6 +155,8 @@ class ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a
         'ThemeGrill\\Demo\\Importer\\Importers\\WidgetsImporter' => __DIR__ . '/../..' . '/src/Importers/WidgetsImporter.php',
         'ThemeGrill\\Demo\\Importer\\Logger' => __DIR__ . '/../..' . '/src/Logger.php',
         'ThemeGrill\\Demo\\Importer\\RestApi' => __DIR__ . '/../..' . '/src/RestApi.php',
+        'ThemeGrill\\Demo\\Importer\\Services\\AiGateway' => __DIR__ . '/../..' . '/src/Services/AiGateway.php',
+        'ThemeGrill\\Demo\\Importer\\Services\\AiSiteService' => __DIR__ . '/../..' . '/src/Services/AiSiteService.php',
         'ThemeGrill\\Demo\\Importer\\Services\\ImportService' => __DIR__ . '/../..' . '/src/Services/ImportService.php',
         'ThemeGrill\\Demo\\Importer\\Services\\SiteService' => __DIR__ . '/../..' . '/src/Services/SiteService.php',
         'ThemeGrill\\Demo\\Importer\\Stats' => __DIR__ . '/../..' . '/src/Stats.php',
@@ -164,9 +167,9 @@ class ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInita9bd5f00d6be2557aa76ff36103b341a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitdc8a38ac3b95c15b3d3cb6f09a1d5960::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitdc8a38ac3b95c15b3d3cb6f09a1d5960::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitdc8a38ac3b95c15b3d3cb6f09a1d5960::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -3,6 +3,7 @@
 namespace ThemeGrill\Demo\Importer;
 
 use ThemeGrill\Demo\Importer\Importers\WXRImporter;
+use ThemeGrill\Demo\Importer\Services\AiSiteService;
 use ThemeGrill\Demo\Importer\Traits\Singleton;
 
 class Admin {
@@ -186,11 +187,59 @@ class Admin {
 	}
 
 	/**
+	 * Map an installed theme directory name to its canonical supported slug.
+	 *
+	 * WordPress keeps whatever folder name a theme was installed under, so a
+	 * re-downloaded package (e.g. a browser saving `flash-pro-2.zip`) can end up
+	 * in `wp-content/themes/flash-pro-2`. Strip a trailing `-<number>` only when
+	 * the result is a supported theme, so unrelated themes are left untouched.
+	 *
+	 * @param string $slug Theme directory name.
+	 * @return string
+	 */
+	public static function normalize_theme_slug( $slug ) {
+		$slug             = (string) $slug;
+		$supported_themes = self::get_core_supported_themes();
+
+		if ( in_array( $slug, $supported_themes, true ) ) {
+			return $slug;
+		}
+
+		$base = preg_replace( '/-\d+$/', '', $slug );
+		if ( $base !== $slug && in_array( $base, $supported_themes, true ) ) {
+			return $base;
+		}
+
+		return $slug;
+	}
+
+	/**
+	 * Resolve a canonical theme slug (e.g. `flash-pro`) to the directory it is
+	 * actually installed in (e.g. `flash-pro-2`).
+	 *
+	 * @param string $slug Canonical theme slug.
+	 * @return string|false Installed directory name, or false if not installed.
+	 */
+	public static function get_installed_theme_dir( $slug ) {
+		if ( wp_get_theme( $slug )->exists() ) {
+			return $slug;
+		}
+
+		foreach ( array_keys( wp_get_themes() ) as $dir ) {
+			if ( self::normalize_theme_slug( $dir ) === $slug ) {
+				return $dir;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * check whether the current active theme is in core supported themes list
 	 */
 	public static function get_theme() {
 		$supported_themes = self::get_core_supported_themes();
-		$theme            = get_option( 'template' );
+		$theme            = self::normalize_theme_slug( get_option( 'template' ) );
 		if ( in_array( $theme, $supported_themes, true ) ) {
 			$is_pro_theme = strpos( $theme, '-pro' ) !== false;
 			if ( $is_pro_theme ) {
@@ -399,6 +448,10 @@ class Admin {
 	 * previewImage is empty. Fallback uses resources/{theme_slug}/{slug}/screenshot.jpg
 	 * by default; per-theme overrides handle cases where the repo folder name
 	 * differs from the API slug.
+	 *
+	 * To change a demo's thumbnail, update its `previewImage` on the demos API
+	 * (e.g. https://api.themegrill.com/zakra/wp-json/themegrill-demos/v1/sites),
+	 * not here. Use a 768x903 image hosted on the demo site.
 	 */
 	public static function apply_thumbnail_fallbacks( $demos ) {
 		$old_base = 'https://d1sb0nhp4t2db4.cloudfront.net';
@@ -540,7 +593,13 @@ class Admin {
 	}
 
 	public static function get_localized_data() {
-		$installed_themes       = array_keys( wp_get_themes() );
+		$installed_themes = array_keys( wp_get_themes() );
+		// Also expose canonical slugs so suffixed folders (e.g. `flash-pro-2`) are recognised.
+		$installed_themes       = array_values(
+			array_unique(
+				array_merge( $installed_themes, array_map( array( __CLASS__, 'normalize_theme_slug' ), $installed_themes ) )
+			)
+		);
 		$installed_plugins      = array_keys( get_plugins() );
 		$is_installed_zakra_pro = in_array( 'zakra-pro/zakra-pro.php', $installed_plugins, true ) ? true : false;
 		$is_active_zakra_pro    = false;
@@ -553,10 +612,20 @@ class Admin {
 			'theme'               => $theme,
 			'siteUrl'             => site_url(),
 			'installed_themes'    => $installed_themes,
-			'current_theme'       => get_option( 'template' ),
+			'current_theme'       => static::normalize_theme_slug( get_option( 'template' ) ),
 			'zakra_pro_installed' => $is_installed_zakra_pro,
 			'zakra_pro_activated' => $is_active_zakra_pro,
 		);
+
+		// Build with AI goes through this site's REST proxy and only supports Zakra for now.
+		if ( AiSiteService::is_supported() ) {
+			$localized_data['ai'] = array(
+				'restUrl' => esc_url_raw( rest_url( 'tg-demo-importer/v1/ai/' ) ),
+				'nonce'   => wp_create_nonce( 'wp_rest' ),
+			);
+		} else {
+			$localized_data['ai'] = array( 'enabled' => false );
+		}
 
 		return $localized_data;
 	}

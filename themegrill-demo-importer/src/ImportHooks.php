@@ -234,7 +234,15 @@ class ImportHooks {
 
 	public function update_customizer_data() {
 		$theme_mods = get_option( 'themegrill_starter_template_theme_mods', array() );
+		$mapping    = get_option( 'themegrill_demo_importer_mapping', array() );
+		$post_map   = ! empty( $mapping['post'] ) && is_array( $mapping['post'] ) ? $mapping['post'] : array();
+
 		foreach ( $theme_mods as $key => $value ) {
+			// Himalayas slider slots hold the demo's own page IDs, which differ on this site.
+			if ( preg_match( '/^himalayas_slide\d+$/', $key ) && is_scalar( $value ) && isset( $post_map[ $value ] ) ) {
+				$value = $post_map[ $value ];
+			}
+
 			set_theme_mod( $key, $value );
 		}
 		delete_option( 'themegrill_starter_template_theme_mods' );
@@ -853,6 +861,7 @@ class ImportHooks {
 	 *
 	 * - `agency`   — general creative/digital agency (portfolio, pricing plans,
 	 *                team, client reviews). Client-services, referral-driven.
+	 * - `agency-03` — BlockArt build of Zakra Agency; reuses the agency survey.
 	 * - `suffice`  — marketing/growth agency ("Book Now" CTA, services: Marketing,
 	 *                Branding, Web Design, Strategy). Same referral logic as agency.
 	 * - `lawyer`   — law firm (practice areas, case stats, consultations). Also
@@ -1054,6 +1063,16 @@ class ImportHooks {
 					'widget_color' => '#AE7729',
 				),
 			),
+		);
+
+		// BlockArt version of Zakra Agency: same survey, its own green accent (zakra_primary_color).
+		$curated['agency-03'] = array_merge(
+			$curated['agency'],
+			array(
+				'styling' => array(
+					'widget_color' => '#06965c',
+				),
+			)
 		);
 
 		return $curated[ $id ] ?? array();
